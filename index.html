@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cuartiles & Percentiles ✨ Calculadora</title>
+
+  <style>
+    /* =========================
+       🎨 Estilo: app educativa
+       (sin librerías externas)
+       ========================= */
+
+    :root{
+      --bg: #0b1020;
+      --card: rgba(255,255,255,.08);
+      --card2: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.14);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+
+      --gray: #a7b0c0;
+      --grayBg: rgba(167,176,192,.18);
+
+      --green: #43d07a;
+      --greenBg: rgba(67,208,122,.18);
+
+      --blue: #4aa8ff;
+      --blueBg: rgba(74,168,255,.18);
+
+      --purple: #b07bff;
+      --purpleBg: rgba(176,123,255,.18);
+
+      --orange: #ffb020;
+      --orangeBg: rgba(255,176,32,.18);
+
+      --danger: #ff5f6d;
+      --dangerBg: rgba(255,95,109,.18);
+
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(900px 400px at 20% 10%, rgba(74,168,255,.35), transparent 60%),
+        radial-gradient(700px 500px at 80% 15%, rgba(176,123,255,.28), transparent 55%),
+        radial-gradient(700px 450px at 55% 90%, rgba(67,208,122,.22), transparent 60%),
+        linear-gradient(180deg, #070a14, #0b1020);
+      min-height: 100vh;
+      padding: 22px;
+    }
+
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(22px, 3.2vw, 34px);
+      letter-spacing: .2px;
+    }
+    .subtitle{
+      color: var(--muted);
+      line-height: 1.35;
+      max-width: 70ch;
+    }
+
+    .pill{
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 12px;
+      border-radius: 999px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      user-select:none;
+      box-shadow: 0 10px 26px rgba(0,0,0,.25);
+    }
+    .pill label{
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Toggle switch */
+    .switch{
+      position: relative;
+      width: 56px;
+      height: 30px;
+      display:inline-block;
+    }
+    .switch input{
+      display:none;
+    }
+    .slider{
+      position:absolute;
+      inset:0;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 999px;
+      transition: .25s ease;
+      cursor:pointer;
+    }
+    .slider::before{
+      content:"";
+      position:absolute;
+      width: 22px;
+      height: 22px;
+      left: 4px;
+      top: 3px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.85);
+      transition: .25s ease;
+      box-shadow: 0 8px 14px rgba(0,0,0,.25);
+    }
+    .switch input:checked + .slider{
+      background: rgba(67,208,122,.25);
+      border-color: rgba(67,208,122,.35);
+    }
+    .switch input:checked + .slider::before{
+      transform: translateX(26px);
+      background: rgba(255,255,255,.92);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      header{ flex-direction: column; }
+      .subtitle{ max-width: 100%; }
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .card .head{
+      padding: 14px 16px;
+      background: var(--card2);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card .head h2{
+      margin:0;
+      font-size: 16px;
+      letter-spacing: .2px;
+      display:flex;
+      align-items:center;
+      gap: 8px;
+    }
+
+    .card .body{
+      padding: 16px;
+    }
+
+    textarea{
+      width:100%;
+      min-height: 170px;
+      resize: vertical;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      padding: 12px;
+      outline: none;
+      font-size: 15px;
+      line-height: 1.4;
+      transition: .2s ease;
+    }
+    textarea:focus{
+      border-color: rgba(74,168,255,.6);
+      box-shadow: 0 0 0 4px rgba(74,168,255,.16);
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.1);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight: 700;
+      letter-spacing: .2px;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    button:hover{
+      background: rgba(255,255,255,.16);
+      border-color: rgba(255,255,255,.26);
+      transform: translateY(-1px);
+    }
+    button:active{
+      transform: translateY(0px) scale(.99);
+    }
+
+    .primary{
+      background: rgba(74,168,255,.22);
+      border-color: rgba(74,168,255,.35);
+    }
+    .primary:hover{
+      background: rgba(74,168,255,.28);
+      border-color: rgba(74,168,255,.5);
+    }
+
+    .danger{
+      background: rgba(255,95,109,.18);
+      border-color: rgba(255,95,109,.35);
+    }
+    .danger:hover{
+      background: rgba(255,95,109,.26);
+      border-color: rgba(255,95,109,.48);
+    }
+
+    .mini{
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .hint{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .error{
+      display:none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--dangerBg);
+      border: 1px solid rgba(255,95,109,.35);
+      color: rgba(255,255,255,.92);
+    }
+
+    /* Stats blocks */
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px){
+      .stats{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+
+    .stat{
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.12);
+      transition: .2s ease;
+    }
+    .stat:hover{
+      border-color: rgba(255,255,255,.22);
+      transform: translateY(-1px);
+    }
+    .stat .k{
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+      display:flex;
+      gap: 6px;
+      align-items:center;
+    }
+    .stat .v{
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+
+    .sectionTitle{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+    .sectionTitle h3{
+      margin:0;
+      font-size: 14px;
+      color: rgba(255,255,255,.88);
+      letter-spacing: .2px;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .resultGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px){
+      .resultGrid{ grid-template-columns: 1fr; }
+    }
+
+    .resCard{
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      transition: .2s ease;
+    }
+    .resCard:hover{
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.22);
+    }
+    .resCard .label{
+      color: var(--muted);
+      font-size: 12px;
+      display:flex;
+      gap: 8px;
+      align-items:center;
+    }
+    .resCard .value{
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: .2px;
+    }
+    .tag{
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.9);
+    }
+
+    .gray{ border-color: rgba(167,176,192,.35); background: var(--grayBg); }
+    .green{ border-color: rgba(67,208,122,.35); background: var(--greenBg); }
+    .blue{ border-color: rgba(74,168,255,.35); background: var(--blueBg); }
+    .purple{ border-color: rgba(176,123,255,.35); background: var(--purpleBg); }
+    .orange{ border-color: rgba(255,176,32,.35); background: var(--orangeBg); }
+
+    .details{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,.22);
+      background: rgba(0,0,0,.16);
+      color: rgba(255,255,255,.88);
+      font-size: 13px;
+      line-height: 1.45;
+      display:none;
+    }
+    .details code{
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .listBox{
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    /* Distribution bar */
+    .distWrap{
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+    }
+    .distTitle{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .bar{
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.14);
+      overflow:hidden;
+    }
+    .barFill{
+      position:absolute;
+      inset:0;
+      background:
+        linear-gradient(90deg,
+          rgba(167,176,192,.65),
+          rgba(67,208,122,.65),
+          rgba(74,168,255,.65),
+          rgba(176,123,255,.65),
+          rgba(167,176,192,.65)
+        );
+      opacity: .75;
+      filter: saturate(1.1);
+    }
+    .marker{
+      position:absolute;
+      top: -7px;
+      width: 2px;
+      height: 28px;
+      background: rgba(255,255,255,.75);
+      box-shadow: 0 0 0 3px rgba(0,0,0,.25);
+      border-radius: 2px;
+    }
+    .markerDot{
+      position:absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      border: 1px solid rgba(0,0,0,.25);
+      box-shadow: 0 8px 14px rgba(0,0,0,.25);
+    }
+    .markerLabel{
+      position:absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: rgba(255,255,255,.86);
+      white-space: nowrap;
+      background: rgba(0,0,0,.25);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    /* Right panel: Percentile calculator */
+    .row{
+      display:flex;
+      gap: 10px;
+      align-items:center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .row input{
+      flex: 1;
+      min-width: 140px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      padding: 10px 12px;
+      outline:none;
+      font-size: 15px;
+      transition: .2s ease;
+    }
+    .row input:focus{
+      border-color: rgba(255,176,32,.6);
+      box-shadow: 0 0 0 4px rgba(255,176,32,.16);
+    }
+
+    .mutedBox{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color: rgba(255,255,255,.84);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .mutedBox strong{ color: rgba(255,255,255,.92); }
+
+    .footerNote{
+      margin: 16px 0 0;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      line-height: 1.35;
+      text-align:center;
+    }
+    a{ color: rgba(74,168,255,.9); text-decoration: none; }
+    a:hover{ text-decoration: underline; }
+
+    .hidden{ display:none !important; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Calculadora de Cuartiles & Percentiles ✨</h1>
+        <div class="subtitle">
+          Pega una lista de números, presiona <b>Calcular</b> y verás cuartiles (Q0–Q4) y percentiles con explicación.
+          Usamos el método: <b>Interpolación lineal</b> con <b>L = (p/100) · (n + 1)</b>.
+        </div>
+      </div>
+
+      <div class="pill" title="Modo simple solo muestra resultados. Modo detallado muestra el paso a paso.">
+        <label><b>Modo</b> <span id="modeText">Simple</span></label>
+        <span class="switch">
+          <input id="modeToggle" type="checkbox" />
+          <span class="slider"></span>
+        </span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- =======================
+           Panel Izquierdo: Entrada
+           ======================= -->
+      <section class="card">
+        <div class="head">
+          <h2>🧾 Datos</h2>
+          <span class="tag">Pega: comas / espacios / saltos</span>
+        </div>
+
+        <div class="body">
+          <textarea id="dataInput" placeholder="Ej: 25, 28, 30
+32 35 35
+-2.5, 10, 7"></textarea>
+
+          <div class="actions">
+            <button class="primary" id="btnCalc">Calcular 🚀</button>
+            <button id="btnExample">Ejemplo 🎲</button>
+            <button class="danger" id="btnClear">Limpiar 🧽</button>
+            <button id="btnDownload" class="mini" title="Descarga tus resultados en un archivo .txt">Descargar .txt ⬇️</button>
+          </div>
+
+          <div class="hint">
+            Tip: puedes pegar cosas “sucias” tipo <code>10, 20; 30</code>. La app extrae números y listo.
+          </div>
+
+          <div id="errorBox" class="error"></div>
+
+          <div class="sectionTitle">
+            <h3>📌 Estadísticas básicas</h3>
+            <span class="tag">Automático</span>
+          </div>
+
+          <div class="stats" id="statsGrid">
+            <!-- Relleno por JS -->
+          </div>
+
+          <div class="sectionTitle">
+            <h3>📚 Lista ordenada</h3>
+            <span class="tag" id="nTag">n = 0</span>
+          </div>
+
+          <div class="listBox" id="sortedList">
+            Aquí aparecerán tus datos ordenados.
+          </div>
+
+          <div class="distWrap" id="distWrap">
+            <div class="distTitle">
+              <span>📊 Mini diagrama de distribución</span>
+              <span id="distRange" class="tag">—</span>
+            </div>
+            <div class="bar" id="distBar">
+              <div class="barFill"></div>
+              <!-- Marcadores por JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =======================
+           Panel Derecho: Resultados
+           ======================= -->
+      <section class="card">
+        <div class="head">
+          <h2>🎯 Resultados</h2>
+          <span class="tag">Q0–Q4 + Percentiles</span>
+        </div>
+
+        <div class="body">
+          <div class="sectionTitle">
+            <h3>🧩 Cuartiles</h3>
+            <span class="tag">Q0=min · Q4=max</span>
+          </div>
+
+          <div class="resultGrid" id="quartileCards">
+            <!-- Relleno por JS -->
+          </div>
+
+          <div class="details" id="quartileDetails"></div>
+
+          <div class="sectionTitle" style="margin-top:16px;">
+            <h3>🍊 Percentiles</h3>
+            <span class="tag">p = 1 a 99</span>
+          </div>
+
+          <div class="row">
+            <input id="pInput" type="number" min="1" max="99" placeholder="Escribe un percentil (ej: 85)" />
+            <button class="primary" id="btnPercentile">Calcular Pp 🍊</button>
+          </div>
+
+          <div class="chips" style="margin-top:10px;">
+            <button class="mini" data-p="10">P10</button>
+            <button class="mini" data-p="25">P25</button>
+            <button class="mini" data-p="50">P50</button>
+            <button class="mini" data-p="75">P75</button>
+            <button class="mini" data-p="90">P90</button>
+          </div>
+
+          <div class="resultGrid" style="margin-top:10px;">
+            <div class="resCard orange" id="percentileCard">
+              <div class="label">🍊 Percentil <span class="tag" id="pTag">P—</span></div>
+              <div class="value" id="pValue">—</div>
+            </div>
+            <div class="resCard" id="percentileExtra">
+              <div class="label">🧠 Interpretación rápida</div>
+              <div class="value" style="font-size:14px; font-weight:800; margin-top:8px;" id="pMeaning">
+                Calcula un percentil para ver la explicación.
+              </div>
+            </div>
+          </div>
+
+          <div class="details" id="percentileDetails"></div>
+
+          <div class="mutedBox" style="margin-top:14px;">
+            <strong>¿Cómo calcula?</strong><br/>
+            Ordena los datos y usa <b>interpolación lineal</b> con:
+            <br/><br/>
+            <code>L = (p/100) · (n + 1)</code>
+            <br/><br/>
+            Si <code>L</code> cae entre dos posiciones, se hace un “promedio proporcional” (interpolación).
+            Si <code>L &lt; 1</code> → devuelve el mínimo. Si <code>L &gt; n</code> → devuelve el máximo.
+            <br/><br/>
+            Para cuartiles: <b>Q1 = P25</b>, <b>Q2 = P50</b>, <b>Q3 = P75</b>.
+          </div>
+
+          <div class="footerNote">
+            Hecho para que hasta un niño lo use sin pelearse con la estadística 🧸📈
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       🧠 Lógica de la calculadora (sin frameworks)
+       Método: Interpolación lineal con L = (p/100) * (n + 1)
+       ========================================================= */
+
+    // ====== DOM ======
+    const dataInput = document.getElementById('dataInput');
+    const btnCalc = document.getElementById('btnCalc');
+    const btnExample = document.getElementById('btnExample');
+    const btnClear = document.getElementById('btnClear');
+    const btnDownload = document.getElementById('btnDownload');
+    const errorBox = document.getElementById('errorBox');
+
+    const statsGrid = document.getElementById('statsGrid');
+    const sortedList = document.getElementById('sortedList');
+    const nTag = document.getElementById('nTag');
+
+    const quartileCards = document.getElementById('quartileCards');
+    const quartileDetails = document.getElementById('quartileDetails');
+
+    const pInput = document.getElementById('pInput');
+    const btnPercentile = document.getElementById('btnPercentile');
+    const pTag = document.getElementById('pTag');
+    const pValue = document.getElementById('pValue');
+    const pMeaning = document.getElementById('pMeaning');
+    const percentileDetails = document.getElementById('percentileDetails');
+
+    const modeToggle = document.getElementById('modeToggle');
+    const modeText = document.getElementById('modeText');
+
+    const distBar = document.getElementById('distBar');
+    const distRange = document.getElementById('distRange');
+
+    // ====== Estado ======
+    let currentNumbers = [];   // datos limpios y ordenados
+    let lastReportText = "";   // para descargar .txt
+    let detailedMode = false;
+
+    // ====== Helpers: formato ======
+    function fmt(x, decimals=4){
+      if (x === null || x === undefined || Number.isNaN(x)) return "—";
+      // evita 2.0000 cuando es entero
+      const rounded = Number(x.toFixed(decimals));
+      return (Number.isInteger(rounded) ? String(rounded) : String(rounded));
+    }
+
+    function showError(msg){
+      errorBox.style.display = 'block';
+      errorBox.textContent = msg;
+    }
+    function clearError(){
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+    }
+
+    // ====== Parseo de datos: extrae números aunque el texto esté "sucio" ======
+    function parseNumbers(raw){
+      // Captura números con signo y decimales (incluye notación científica simple)
+      const matches = raw.match(/[-+]?\d*\.?\d+(?:e[-+]?\d+)?/gi);
+      if (!matches) return [];
+      const nums = matches
+        .map(s => Number(s))
+        .filter(n => Number.isFinite(n));
+      return nums;
+    }
+
+    function sortNumeric(arr){
+      return [...arr].sort((a,b) => a - b);
+    }
+
+    // ====== Estadísticas básicas ======
+    function mean(arr){
+      if (!arr.length) return NaN;
+      let sum = 0;
+      for (const x of arr) sum += x;
+      return sum / arr.length;
+    }
+
+    function median(arr){
+      // arr debe venir ordenado
+      const n = arr.length;
+      if (!n) return NaN;
+      const mid = Math.floor(n/2);
+      if (n % 2 === 1) return arr[mid];
+      return (arr[mid - 1] + arr[mid]) / 2;
+    }
+
+    // ====== Percentil con interpolación lineal (método solicitado) ======
+    function percentileInterpolated(sortedArr, p){
+      // p en [1,99] o 0..100 si se usa para Q0/Q4
+      const n = sortedArr.length;
+      if (!n) return { value: NaN, detail: "No hay datos." };
+
+      const L = (p/100) * (n + 1);
+
+      // Casos fuera de rango
+      if (L <= 1){
+        return {
+          value: sortedArr[0],
+          detail: detailTextForOutOfRange(p, n, L, "L < 1 → mínimo", sortedArr[0])
+        };
+      }
+      if (L >= n){
+        return {
+          value: sortedArr[n-1],
+          detail: detailTextForOutOfRange(p, n, L, "L > n → máximo", sortedArr[n-1])
+        };
+      }
+
+      const k = Math.floor(L);        // parte entera (posición base)
+      const d = L - k;                // parte decimal (0..1)
+      const xk = sortedArr[k - 1];    // porque posiciones son 1..n
+      const xk1 = sortedArr[k];       // siguiente
+      const val = xk + d * (xk1 - xk);
+
+      const detail = buildDetail(p, n, L, k, d, xk, xk1, val);
+      return { value: val, detail };
+    }
+
+    function detailTextForOutOfRange(p, n, L, rule, chosen){
+      return `
+        <b>Paso a paso (P${p})</b><br>
+        <div style="margin-top:8px;">
+          1) <b>n</b> = ${n}<br>
+          2) <b>L</b> = (p/100)·(n+1) = (${p}/100)·(${n}+1) = <b>${fmt(L,4)}</b><br>
+          3) Regla: <b>${rule}</b><br>
+          4) Resultado = <b>${fmt(chosen)}</b>
+        </div>
+      `;
+    }
+
+    function buildDetail(p, n, L, k, d, xk, xk1, val){
+      const exact = (d === 0);
+      const interpolationLine = exact
+        ? `Como <b>d = 0</b>, cae exacto en un dato: <b>x${k}</b>.`
+        : `Como <b>d ≠ 0</b>, interpolamos entre <b>x${k}</b> y <b>x${k+1}</b>.`;
+
+      const formula = exact
+        ? `P${p} = x${k} = ${fmt(xk)}`
+        : `P${p} = x${k} + d·(x${k+1} - x${k})`;
+
+      const calc = exact
+        ? `P${p} = ${fmt(xk)}`
+        : `P${p} = ${fmt(xk)} + ${fmt(d,4)}·(${fmt(xk1)} - ${fmt(xk)}) = <b>${fmt(val)}</b>`;
+
+      return `
+        <b>Paso a paso (P${p})</b><br>
+        <div style="margin-top:8px;">
+          1) <b>n</b> = ${n}<br>
+          2) <b>L</b> = (p/100)·(n+1) = (${p}/100)·(${n}+1) = <b>${fmt(L,4)}</b><br>
+          3) <b>k</b> = floor(L) = ${k}, <b>d</b> = L - k = ${fmt(d,4)}<br>
+          4) Datos: x${k} = ${fmt(xk)}, x${k+1} = ${fmt(xk1)}<br>
+          5) ${interpolationLine}<br><br>
+          <code>${formula}</code><br>
+          ${calc}
+        </div>
+      `;
+    }
+
+    // ====== Render de estadísticas ======
+    function renderStats(sortedArr){
+      const n = sortedArr.length;
+      if (!n){
+        statsGrid.innerHTML = '';
+        return;
+      }
+      const min = sortedArr[0];
+      const max = sortedArr[n-1];
+      const rng = max - min;
+      const avg = mean(sortedArr);
+      const med = median(sortedArr);
+
+      const items = [
+        { k: "👥 n", v: n },
+        { k: "🔻 mín", v: fmt(min) },
+        { k: "🔺 máx", v: fmt(max) },
+        { k: "📏 rango", v: fmt(rng) },
+        { k: "🧮 media", v: fmt(avg) },
+        { k: "⚖️ mediana", v: fmt(med) },
+      ];
+
+      statsGrid.innerHTML = items.map(it => `
+        <div class="stat">
+          <div class="k">${it.k}</div>
+          <div class="v">${it.v}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSortedList(sortedArr){
+      const n = sortedArr.length;
+      nTag.textContent = `n = ${n}`;
+      if (!n){
+        sortedList.textContent = "Aquí aparecerán tus datos ordenados.";
+        return;
+      }
+      // Para que sea legible: muestra con comas.
+      sortedList.textContent = sortedArr.map(x => fmt(x)).join(', ');
+    }
+
+    // ====== Render Cuartiles ======
+    function renderQuartiles(sortedArr){
+      const n = sortedArr.length;
+      quartileCards.innerHTML = '';
+      quartileDetails.innerHTML = '';
+      quartileDetails.style.display = detailedMode ? 'block' : 'none';
+
+      if (!n){
+        quartileCards.innerHTML = `
+          <div class="resCard">
+            <div class="label">📌 Esperando datos</div>
+            <div class="value" style="font-size:14px; font-weight:800; margin-top:8px;">
+              Pega números y presiona <b>Calcular</b>.
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Q0 y Q4 por definición
+      const Q0 = sortedArr[0];
+      const Q4 = sortedArr[n-1];
+
+      // Q1,Q2,Q3 usando p=25,50,75 con el método solicitado
+      const q1 = percentileInterpolated(sortedArr, 25);
+      const q2 = percentileInterpolated(sortedArr, 50);
+      const q3 = percentileInterpolated(sortedArr, 75);
+
+      const cards = [
+        { name: "Q0", emoji:"⬜", cls:"gray", desc:"mínimo", value: Q0 },
+        { name: "Q1", emoji:"🟩", cls:"green", desc:"P25", value: q1.value },
+        { name: "Q2", emoji:"🟦", cls:"blue", desc:"mediana (P50)", value: q2.value },
+        { name: "Q3", emoji:"🟪", cls:"purple", desc:"P75", value: q3.value },
+        { name: "Q4", emoji:"⬜", cls:"gray", desc:"máximo", value: Q4 },
+      ];
+
+      quartileCards.innerHTML = cards.map(c => `
+        <div class="resCard ${c.cls}">
+          <div class="label">${c.emoji} ${c.name} <span class="tag">${c.desc}</span></div>
+          <div class="value">${fmt(c.value)}</div>
+        </div>
+      `).join('');
+
+      if (detailedMode){
+        quartileDetails.innerHTML = `
+          <div style="display:grid; gap:10px;">
+            <div>${q1.detail.replace("Paso a paso (P25)", "Paso a paso (Q1 = P25)")}</div>
+            <div>${q2.detail.replace("Paso a paso (P50)", "Paso a paso (Q2 = P50)")}</div>
+            <div>${q3.detail.replace("Paso a paso (P75)", "Paso a paso (Q3 = P75)")}</div>
+            <div style="color: rgba(255,255,255,.82);">
+              <b>Q0</b> es el mínimo y <b>Q4</b> es el máximo (por definición). ✅
+            </div>
+          </div>
+        `;
+      }
+
+      // Para la barra de distribución: devolvemos valores
+      return {
+        min: Q0,
+        q1: q1.value,
+        q2: q2.value,
+        q3: q3.value,
+        max: Q4
+      };
+    }
+
+    // ====== Render Percentil ======
+    function renderPercentile(sortedArr, p){
+      const n = sortedArr.length;
+      if (!n){
+        showError("Primero pega datos y presiona Calcular 🚀");
+        return;
+      }
+      if (!(p >= 1 && p <= 99)){
+        showError("El percentil p debe estar entre 1 y 99.");
+        return;
+      }
+      clearError();
+
+      const res = percentileInterpolated(sortedArr, p);
+      pTag.textContent = `P${p}`;
+      pValue.textContent = fmt(res.value);
+
+      // Interpretación para niños (simple)
+      pMeaning.innerHTML =
+        `P${p} significa: <b>${p}%</b> de los datos queda <b>por debajo</b> (aprox) de <b>${fmt(res.value)}</b>.`;
+
+      percentileDetails.innerHTML = res.detail;
+      percentileDetails.style.display = detailedMode ? 'block' : 'none';
+
+      return { value: res.value, detail: res.detail };
+    }
+
+    // ====== Barra de distribución (min, Q1, Q2, Q3, max) ======
+    function clearMarkers(){
+      // borra solo los marcadores (deja barFill)
+      [...distBar.querySelectorAll('.marker')].forEach(m => m.remove());
+    }
+
+    function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+
+    function addMarker(label, x, colorClass){
+      const m = document.createElement('div');
+      m.className = 'marker';
+      m.style.left = `${x*100}%`;
+
+      const dot = document.createElement('div');
+      dot.className = 'markerDot';
+      // color sutil via borde (sin pelear con el background)
+      if (colorClass === 'green') dot.style.background = 'rgba(67,208,122,.92)';
+      if (colorClass === 'blue') dot.style.background = 'rgba(74,168,255,.92)';
+      if (colorClass === 'purple') dot.style.background = 'rgba(176,123,255,.92)';
+      if (colorClass === 'gray') dot.style.background = 'rgba(167,176,192,.92)';
+
+      const lab = document.createElement('div');
+      lab.className = 'markerLabel';
+      lab.textContent = label;
+
+      m.appendChild(dot);
+      m.appendChild(lab);
+      distBar.appendChild(m);
+    }
+
+    function renderDistributionBar(points){
+      if (!points) return;
+      const { min, q1, q2, q3, max } = points;
+
+      clearMarkers();
+
+      // Si min == max, no podemos calcular proporción.
+      if (min === max){
+        distRange.textContent = `rango = 0`;
+        addMarker(`min=max=${fmt(min)}`, 0.5, 'gray');
+        return;
+      }
+
+      distRange.textContent = `rango = ${fmt(max-min)}`;
+
+      // posición relativa
+      const pos = (v) => clamp01((v - min) / (max - min));
+
+      addMarker(`min ${fmt(min)}`, pos(min), 'gray');
+      addMarker(`Q1 ${fmt(q1)}`, pos(q1), 'green');
+      addMarker(`Q2 ${fmt(q2)}`, pos(q2), 'blue');
+      addMarker(`Q3 ${fmt(q3)}`, pos(q3), 'purple');
+      addMarker(`max ${fmt(max)}`, pos(max), 'gray');
+    }
+
+    // ====== Reporte .txt ======
+    function buildReport(sortedArr, quartPoints, lastP){
+      const n = sortedArr.length;
+      if (!n) return "No hay datos.";
+
+      const min = sortedArr[0];
+      const max = sortedArr[n-1];
+      const rng = max - min;
+      const avg = mean(sortedArr);
+      const med = median(sortedArr);
+
+      const lines = [];
+      lines.push("Calculadora de Cuartiles & Percentiles");
+      lines.push("Método: Interpolación lineal con L = (p/100)*(n+1)");
+      lines.push("=================================================");
+      lines.push(`n: ${n}`);
+      lines.push(`min: ${fmt(min)}`);
+      lines.push(`max: ${fmt(max)}`);
+      lines.push(`rango: ${fmt(rng)}`);
+      lines.push(`media: ${fmt(avg)}`);
+      lines.push(`mediana: ${fmt(med)}`);
+      lines.push("");
+      lines.push("Datos ordenados:");
+      lines.push(sortedArr.map(x => fmt(x)).join(", "));
+      lines.push("");
+
+      if (quartPoints){
+        lines.push("Cuartiles:");
+        lines.push(`Q0 (min): ${fmt(quartPoints.min)}`);
+        lines.push(`Q1 (P25): ${fmt(quartPoints.q1)}`);
+        lines.push(`Q2 (P50): ${fmt(quartPoints.q2)}`);
+        lines.push(`Q3 (P75): ${fmt(quartPoints.q3)}`);
+        lines.push(`Q4 (max): ${fmt(quartPoints.max)}`);
+        lines.push("");
+      }
+
+      if (lastP && lastP.p){
+        lines.push(`Último percentil calculado: P${lastP.p} = ${fmt(lastP.value)}`);
+      }
+
+      return lines.join("\n");
+    }
+
+    function downloadText(filename, text){
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ====== Flujo principal ======
+    function calculateAll(){
+      clearError();
+
+      const raw = dataInput.value || "";
+      const nums = parseNumbers(raw);
+
+      if (!nums.length){
+        showError("No encontré números 😅 Pega una lista válida (pueden ser decimales y negativos).");
+        currentNumbers = [];
+        renderStats([]);
+        renderSortedList([]);
+        renderQuartiles([]);
+        clearMarkers();
+        distRange.textContent = "—";
+        lastReportText = "";
+        return;
+      }
+
+      const sorted = sortNumeric(nums);
+      currentNumbers = sorted;
+
+      renderStats(sorted);
+      renderSortedList(sorted);
+
+      const quartPoints = renderQuartiles(sorted);
+      renderDistributionBar(quartPoints);
+
+      // mantener el percentil si ya había uno
+      const existingP = Number(pInput.value);
+      let lastP = null;
+      if (existingP >= 1 && existingP <= 99){
+        const res = renderPercentile(sorted, existingP);
+        if (res) lastP = { p: existingP, value: res.value };
+      } else {
+        // limpia visual del percentil si no hay p
+        pTag.textContent = "P—";
+        pValue.textContent = "—";
+        pMeaning.textContent = "Calcula un percentil para ver la explicación.";
+        percentileDetails.innerHTML = "";
+        percentileDetails.style.display = detailedMode ? 'block' : 'none';
+      }
+
+      lastReportText = buildReport(sorted, quartPoints, lastP);
+    }
+
+    // ====== Eventos ======
+    btnCalc.addEventListener('click', calculateAll);
+
+    btnExample.addEventListener('click', () => {
+      // Dataset de prueba (incluye decimales y negativos para probar)
+      const sample = [
+        25, 28, 30, 32, 35, 35, 36, 38, 40, 40, 40,
+        42, 42, 45, 45, 45, 48, 50, 52, 55, 55, 58,
+        60, 60, 62, 65, 65, 68, 70, 75,
+        -2.5, 10.5
+      ];
+      dataInput.value = sample.join(", ");
+      calculateAll();
+    });
+
+    btnClear.addEventListener('click', () => {
+      dataInput.value = "";
+      pInput.value = "";
+      currentNumbers = [];
+      clearError();
+      renderStats([]);
+      renderSortedList([]);
+      renderQuartiles([]);
+      pTag.textContent = "P—";
+      pValue.textContent = "—";
+      pMeaning.textContent = "Calcula un percentil para ver la explicación.";
+      percentileDetails.innerHTML = "";
+      percentileDetails.style.display = detailedMode ? 'block' : 'none';
+      clearMarkers();
+      distRange.textContent = "—";
+      lastReportText = "";
+    });
+
+    btnPercentile.addEventListener('click', () => {
+      const p = Number(pInput.value);
+      if (!currentNumbers.length){
+        showError("Primero pega datos y presiona Calcular 🚀");
+        return;
+      }
+      renderPercentile(currentNumbers, p);
+      // actualiza reporte
+      lastReportText = buildReport(currentNumbers, renderQuartiles(currentNumbers), { p, value: percentileInterpolated(currentNumbers, p).value });
+    });
+
+    // Botones rápidos P10, P25, ...
+    document.querySelectorAll('button[data-p]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = Number(btn.getAttribute('data-p'));
+        pInput.value = p;
+        if (!currentNumbers.length){
+          showError("Primero pega datos y presiona Calcular 🚀");
+          return;
+        }
+        renderPercentile(currentNumbers, p);
+        lastReportText = buildReport(currentNumbers, renderQuartiles(currentNumbers), { p, value: percentileInterpolated(currentNumbers, p).value });
+      });
+    });
+
+    // Toggle modo simple/detallado
+    modeToggle.addEventListener('change', () => {
+      detailedMode = modeToggle.checked;
+      modeText.textContent = detailedMode ? "Detallado" : "Simple";
+      // re-render para mostrar/ocultar pasos
+      if (currentNumbers.length){
+        const quartPoints = renderQuartiles(currentNumbers);
+        renderDistributionBar(quartPoints);
+        const p = Number(pInput.value);
+        if (p >= 1 && p <= 99) renderPercentile(currentNumbers, p);
+      } else {
+        quartileDetails.style.display = detailedMode ? 'block' : 'none';
+        percentileDetails.style.display = detailedMode ? 'block' : 'none';
+      }
+    });
+
+    // Descargar .txt
+    btnDownload.addEventListener('click', () => {
+      if (!currentNumbers.length || !lastReportText){
+        showError("Primero calcula algo para poder descargar el reporte 🧾");
+        return;
+      }
+      clearError();
+      const filename = "resultados_cuartiles_percentiles.txt";
+      downloadText(filename, lastReportText);
+    });
+
+    // UX: Ctrl/⌘ + Enter para calcular
+    dataInput.addEventListener('keydown', (e) => {
+      const isEnter = e.key === 'Enter';
+      const isCmd = e.metaKey || e.ctrlKey;
+      if (isEnter && isCmd){
+        calculateAll();
+      }
+    });
+
+    // Estado inicial
+    modeText.textContent = "Simple";
+  </script>
+</body>
+</html>
