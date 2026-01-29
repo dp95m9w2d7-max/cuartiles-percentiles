@@ -1235,19 +1235,27 @@
 
     // Estado inicial
     modeText.textContent = "Simple";
-// ===== FIX MODO SIMPLE / DETALLADO =====
-modeToggle.addEventListener('change', () => {
-  detailedMode = modeToggle.checked;
-  modeText.textContent = detailedMode ? "Detallado" : "Simple";
+// ===============================
+// FIX FINAL MODO SIMPLE / DETALLADO
+// ===============================
+(function () {
+  const originalCalculateAll = calculateAll;
 
-  // 🔄 Forzar re-render completo
-  if (currentNumbers.length > 0) {
-    calculateAll();
-  } else {
+  window.calculateAll = function () {
+    originalCalculateAll();
+
+    // 🔒 FORZAR VISIBILIDAD SEGÚN MODO
     quartileDetails.style.display = detailedMode ? 'block' : 'none';
     percentileDetails.style.display = detailedMode ? 'block' : 'none';
-  }
-});
+  };
+
+  // Reaccionar al toggle siempre
+  modeToggle.addEventListener('change', () => {
+    detailedMode = modeToggle.checked;
+    modeText.textContent = detailedMode ? "Detallado" : "Simple";
+    calculateAll();
+  });
+})();
   </script>
 </body>
 </html>
