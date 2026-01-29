@@ -1256,6 +1256,44 @@
     calculateAll();
   });
 })();
+ // ===============================
+// FIX ULTRA: reset del toggle (borra listeners duplicados)
+// ===============================
+(function () {
+  const oldToggle = document.getElementById('modeToggle');
+  const modeTextEl = document.getElementById('modeText');
+  const qDetails = document.getElementById('quartileDetails');
+  const pDetails = document.getElementById('percentileDetails');
+
+  if (!oldToggle || !modeTextEl || !qDetails || !pDetails) return;
+
+  // 1) Clonar el toggle para BORRAR cualquier listener previo
+  const newToggle = oldToggle.cloneNode(true);
+  oldToggle.parentNode.replaceChild(newToggle, oldToggle);
+
+  // 2) Función que aplica el modo (SIN pelearse con calculateAll)
+  function applyMode() {
+    detailedMode = newToggle.checked;
+    modeTextEl.textContent = detailedMode ? "Detallado" : "Simple";
+    qDetails.style.display = detailedMode ? "block" : "none";
+    pDetails.style.display = detailedMode ? "block" : "none";
+  }
+
+  // 3) Listener único y limpio
+  newToggle.addEventListener('change', () => {
+    applyMode();
+  });
+
+  // 4) Aplicar al cargar
+  applyMode();
+
+  // 5) Si ya hay datos calculados, re-render para que todo quede consistente
+  if (typeof calculateAll === "function") {
+    // Ojo: esto respeta el display porque applyMode manda al final
+    calculateAll();
+    applyMode();
+  }
+})();
   </script>
 </body>
 </html>
