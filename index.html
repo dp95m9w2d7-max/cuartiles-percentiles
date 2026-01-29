@@ -1235,6 +1235,19 @@
 
     // Estado inicial
     modeText.textContent = "Simple";
+// ===== FIX MODO SIMPLE / DETALLADO =====
+modeToggle.addEventListener('change', () => {
+  detailedMode = modeToggle.checked;
+  modeText.textContent = detailedMode ? "Detallado" : "Simple";
+
+  // 🔄 Forzar re-render completo
+  if (currentNumbers.length > 0) {
+    calculateAll();
+  } else {
+    quartileDetails.style.display = detailedMode ? 'block' : 'none';
+    percentileDetails.style.display = detailedMode ? 'block' : 'none';
+  }
+});
   </script>
 </body>
 </html>
